@@ -58,7 +58,7 @@ updates, phase transitions, conservation — is deterministic code.
 6. **Termination / expiry.** At the strike cap the service is
    TERMINATED and the remaining bond settles to beneficiary and
    keeper. If nobody pokes before the term deadline,
-   `expire_term` returns the bond, so inaction cannot lock funds.
+   `expire_term` returns the bond only if every required epoch was verified healthy; unverified epochs settle the remainder to the beneficiary, so expiry can never bypass checks.
 7. **Withdraw.** Pull-payment credits, zero-before-transfer.
 
 Conservation — held + credited == bonded, withdrawn <= credited —
@@ -83,7 +83,7 @@ See `examples/consumer_gate.py` and `docs/CONSENSUS.md`.
 | `submit_cure(service_id, cure_note, recovery_url)` | write | Operator recovery evidence |
 | `verify_cure(service_id)` | write | Second consensus round on status + recovery pages |
 | `expire_cure(service_id)` | write | Escalate a lapsed cure window |
-| `expire_term(service_id)` | write | Return bond if nobody poked before term end |
+| `expire_term(service_id)` | write | Settle at term end: return only if all required epochs verified healthy |
 | `withdraw()` | write | Pull-payment withdrawal |
 | `is_service_healthy(service_id)` / `get_health(service_id)` | view | Gate + score/strikes for other contracts |
 | `get_service(service_id)` / `get_credit(who)` / `get_stats()` / `get_protocol_version()` | view | Readbacks |

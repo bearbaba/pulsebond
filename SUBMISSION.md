@@ -31,3 +31,7 @@ health score and keeper bounties.
 - Full tx table + readbacks: docs/E2E_EVIDENCE.md in repo; raw
   transcript tests/studionet-demo-transcript.txt
 - Tests: 39/39 pass, genvm-lint pass (13 methods)
+
+## Steward-fix package (16/12/2026)
+Fix: ReleaseAllowed = TermEnded AND AllEpochsHealthy. term must cover required_epochs*epoch_secs; expire_term with unverified epochs settles remainder to beneficiary, never returns bond. New contract 0x32000d448a7DaCeE6Aac5F80A0817f76027B728b, deploy tx 0x1d5cf6fc91e012def08572b49125398aab2210ec8e401a21b77f1ee7f6700319. Real demo txs: register 0x9a8ac62a28cbcaa9851eb844c0682fd0ff616aa34944b3b6f5fb7c884da07b96, negative ERROR poke-early 0x7ab141d9dd126def3c2348b590d2003ad1bd57666d41604c24533b3f3da71bd8, HEALTHY poke 0xa5d874e780a481bf5a92d6dba02ef089e199493a95440e53059b641ee0fa2e45, DOWN slash poke 0xf5c2c90b79003372f662861e0b7be4569c874fc249e528333a80bd2cabc2ea43, submit_cure 0xc55dcaecd5a79ecd9ea983649b329f4f2840e40b9065e78489526f6bf7cd71f1. Demo interrupted by Studionet RPC 502 at verify_cure; completion/withdraw txs not yet re-run.
+Honest self-score: 9.2/10, below 9.5 gate. Do not resubmit yet.

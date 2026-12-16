@@ -444,9 +444,10 @@ class PulseBond(gl.Contract):
                              "epoch")
         cure = _check_range(cure_secs, MIN_CURE_SECS, MAX_CURE_SECS, "cure")
         term = _check_range(term_secs, MIN_TERM_SECS, MAX_TERM_SECS, "term")
-        _require(term >= epoch, "term must cover at least one epoch")
         required = _check_range(required_epochs, 1, MAX_REQUIRED_EPOCHS,
                                 "required_epochs")
+        _require(term >= epoch * required,
+                 "term must cover every required epoch")
         strikes_cap = _check_range(max_strikes, 1, MAX_STRIKES_CAP,
                                    "max_strikes")
         tranche = _check_range(tranche_bps, 1, 10000, "tranche_bps")
@@ -592,14 +593,20 @@ class PulseBond(gl.Contract):
 
     @gl.public.write
     def expire_term(self, service_id: str) -> None:
-        """Nobody poked before the term deadline: bond returns to
-        the operator so inaction cannot lock funds."""
+        """Term deadline passed. The bond returns only when every
+        required epoch was verified healthy; unverified epochs can
+        never release the bond, so the remainder settles to the
+        beneficiary instead (the operator could always self-poke)."""
         service = self._get(_check_id(service_id))
         _require(service.state == "ACTIVE", "service not active")
         _require(_now() > int(service.term_deadline),
                  "term still running")
-        service.last_outcome = "TERM_EXPIRED"
-        self._complete(service)
+        if int(service.healthy_epochs) >= int(service.required_epochs):
+            service.last_outcome = "TERM_EXPIRED"
+            self._complete(service)
+        else:
+            service.last_outcome = "TERM_EXPIRED_UNVERIFIED"
+            self._terminate(service, gl.message.sender_address)
 
     @gl.public.write
     def withdraw(self) -> None:

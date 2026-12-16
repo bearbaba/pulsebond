@@ -308,13 +308,30 @@ class PulseBondTest(unittest.TestCase):
             self.poke("HEALTHY")
 
     # -- term expiry / withdraw / conservation -------------------------
-    def test_expire_term_returns_bond(self):
-        self.register(term=3600)
+    def test_expire_term_unverified_never_returns_bond(self):
+        # Steward 16/12 adversarial: term expiry with unverified
+        # epochs must not release the bond to the operator.
+        self.register(term=3600, required=2, epoch=60)
         stub.set_now(T0 + 3601)
         stub.set_sender(STRANGER)
         self.c.expire_term("svc-a")
-        self.assertEqual(self.svc()["state"], "COMPLETED")
-        self.assertEqual(self.c.get_credit(OPERATOR), BOND)
+        self.assertEqual(self.svc()["state"], "TERMINATED")
+        self.assertEqual(self.c.get_credit(OPERATOR), 0)
+        self.assertEqual(self.c.get_credit(STRANGER)
+                         + self.c.get_credit(BENEFICIARY), BOND)
+
+    def test_expire_term_after_one_of_two_healthy_still_blocked(self):
+        self.register(term=3600, required=2, epoch=60)
+        stub.set_now(T0 + 60)
+        self.poke("HEALTHY")
+        stub.set_now(T0 + 3601)
+        stub.set_sender(STRANGER)
+        self.c.expire_term("svc-a")
+        self.assertEqual(self.c.get_credit(OPERATOR), 0)
+
+    def test_register_term_must_cover_all_required_epochs(self):
+        with self.assertRaises(Exception):
+            self.register(epoch=3600, required=4, term=3600)
 
     def test_expire_term_early_rejected(self):
         self.register(term=3600)
