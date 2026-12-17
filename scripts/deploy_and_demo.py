@@ -183,13 +183,13 @@ def run_demo(clients, accounts, contract):
     # to complete, strike cap 2 for B (3 for A), tranche 10%.
     write(c_op, contract, "register_service",
           ["demo-pulse-a", beneficiary.address, "https://example.com",
-           rubric_a, 300, 600, 86400, 2, 3, 1000],
+           rubric_a, 300, 600, 600, 2, 3, 1000],
           value=BOND, label="A1 register bond 0.04")
     write(c_keep, contract, "poke_check", ["demo-pulse-a"],
           label="N1 NEGATIVE poke before epoch due (expect ERROR)")
     write(c_op, contract, "register_service",
           ["demo-pulse-b", beneficiary.address, "https://example.com",
-           rubric_b, 300, 600, 86400, 2, 2, 1000],
+           rubric_b, 300, 600, 600, 2, 2, 1000],
           value=BOND, label="B1 register bond 0.04")
     wait_until_due(c_op, contract, "demo-pulse-b")
     write(c_keep, contract, "poke_check", ["demo-pulse-a"],

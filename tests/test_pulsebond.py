@@ -135,7 +135,7 @@ class PulseBondTest(unittest.TestCase):
         self.assertEqual(s["held_wei"], BOND)
 
     def test_completion_returns_bond_to_operator(self):
-        self.register(required=2)
+        self.register(required=2, term=120)
         stub.set_now(T0 + 60)
         self.poke("HEALTHY")
         stub.set_now(T0 + 120)
@@ -215,7 +215,7 @@ class PulseBondTest(unittest.TestCase):
         self.assertEqual(s["strikes"], 1)  # strike history kept
 
     def test_recovered_then_completes_with_remainder(self):
-        self.register(required=1, tranche=1000)
+        self.register(required=1, tranche=1000, term=180)
         stub.set_now(T0 + 60)
         self.poke("DOWN")
         self.cure_and_verify("RECOVERED")
@@ -340,7 +340,7 @@ class PulseBondTest(unittest.TestCase):
             self.c.expire_term("svc-a")
 
     def test_withdraw_pull_payment_and_double_withdraw(self):
-        self.register(required=1)
+        self.register(required=1, term=60)
         stub.set_now(T0 + 60)
         self.poke("HEALTHY")
         stub.set_sender(OPERATOR)
@@ -357,7 +357,7 @@ class PulseBondTest(unittest.TestCase):
 
     def test_conservation_across_two_services(self):
         self.register(sid="svc-a", tranche=1000, max_strikes=2)
-        self.register(sid="svc-b", required=1)
+        self.register(sid="svc-b", required=1, term=60)
         stub.set_now(T0 + 60)
         self.poke("DOWN", sid="svc-a")
         self.cure_and_verify("STILL_DOWN", sid="svc-a")
@@ -390,6 +390,36 @@ class PulseBondTest(unittest.TestCase):
         s = self.svc()
         self.assertEqual(s["held_wei"], 0)
         self.assertTrue(self.stats()["conserved"])
+
+    def test_all_healthy_before_term_end_never_releases_early(self):
+        # Steward: half-epoch / early healthy must not bypass term.
+        self.register(term=3600, required=2, epoch=60)
+        stub.set_now(T0 + 60); self.poke("HEALTHY")
+        stub.set_now(T0 + 120); self.poke("HEALTHY")
+        self.assertEqual(self.svc()["state"], "ACTIVE")
+        self.assertEqual(self.c.get_credit(OPERATOR), 0)
+        self.assertEqual(self.svc()["held_wei"], BOND)
+        # final check at term end, still healthy -> only now release
+        stub.set_now(T0 + 3600); self.poke("HEALTHY")
+        self.assertEqual(self.svc()["state"], "COMPLETED")
+        self.assertEqual(self.c.get_credit(OPERATOR), BOND)
+
+    def test_final_check_down_after_early_healthy_blocks_release(self):
+        self.register(term=3600, required=2, epoch=60)
+        stub.set_now(T0 + 60); self.poke("HEALTHY")
+        stub.set_now(T0 + 120); self.poke("HEALTHY")
+        stub.set_now(T0 + 3600); self.poke("DOWN")
+        self.assertNotEqual(self.svc()["state"], "COMPLETED")
+        self.assertEqual(self.c.get_credit(OPERATOR), 0)
+
+    def test_expire_term_boundary_exact_deadline(self):
+        self.register(term=3600, required=2, epoch=60)
+        stub.set_now(T0 + 3600)
+        with self.assertRaises(Exception):
+            self.c.expire_term("svc-a")
+        stub.set_now(T0 + 3601); stub.set_sender(STRANGER)
+        self.c.expire_term("svc-a")
+        self.assertEqual(self.c.get_credit(OPERATOR), 0)
 
 
 if __name__ == "__main__":

@@ -518,8 +518,15 @@ class PulseBond(gl.Contract):
         if verdict["outcome"] == "HEALTHY":
             service.healthy_epochs = u256(int(service.healthy_epochs) + 1)
             service.consecutive_failures = u256(0)
-            if int(service.healthy_epochs) >= int(service.required_epochs):
+            if int(service.healthy_epochs) >= int(service.required_epochs) \
+                    and _now() >= int(service.term_deadline):
+                # ReleaseAllowed = TermEnded AND AllEpochsHealthy.
+                # Reaching the healthy count early never releases.
                 self._complete(service)
+            elif int(service.healthy_epochs) >= int(service.required_epochs):
+                # All required epochs healthy but term still running:
+                # hold the bond and require a final check at term end.
+                service.next_check_at = service.term_deadline
             else:
                 service.next_check_at = u256(_now() + int(service.epoch_secs))
             return

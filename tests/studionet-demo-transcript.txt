@@ -77,3 +77,55 @@ B after poke: {"operator": "0x5ca25dEE4373049BC99767Ea64644FC97a2b9CF0", "benefi
 B health: {"state": "CURE", "healthy": false, "score_bps": 7000, "strikes": 1, "max_strikes": 2, "healthy_epochs": 0, "required_epochs": 2, "checks": 1, "last_outcome": "DOWN"}
 [B3 submit cure] submit_cure tx 0xc55dcaecd5a79ecd9ea983649b329f4f2840e40b9065e78489526f6bf7cd71f1 status=None result=MAJORITY_AGREE execution=SUCCESS
   https://explorer-studio.genlayer.com/tx/0xc55dcaecd5a79ecd9ea983649b329f4f2840e40b9065e78489526f6bf7cd71f1
+PULSEBOND Studionet demo
+operator: 0x5ca25dEE4373049BC99767Ea64644FC97a2b9CF0
+beneficiary: 0xFC9eD9C21195177759Ff17cf8B89E16C8599401b
+keeper: 0xdcf1F20650535aaDAA12b14e07DfBF1e62E7bA2C
+operator balance: 130716440000007883
+beneficiary balance before: 360529074749912945
+keeper balance before: 1002609687999984598
+deploy tx 0x0764fb4b56e001a564982875eedc56d101e9ffbd30e4fc132a7d7074acf81e73 status=None
+contract: 0x80D3Dd9C009243344800Fca7845a68Bf6f6bB1d2
+contract explorer: https://explorer-studio.genlayer.com/address/0x80D3Dd9C009243344800Fca7845a68Bf6f6bB1d2
+version: pulsebond-v1
+[A1 register bond 0.04] register_service tx 0x8b843f18817dcfe677245e2e12e71b336fec2678dd1eb3e66d4838e63a54e633 status=None result=MAJORITY_AGREE execution=SUCCESS
+  https://explorer-studio.genlayer.com/tx/0x8b843f18817dcfe677245e2e12e71b336fec2678dd1eb3e66d4838e63a54e633
+[N1 NEGATIVE poke before epoch due (expect ERROR)] poke_check tx 0xc7b126a29b7eb1fcc5abcc37a2de8236bb8df8bfbef2411d1499b7a57523a563 status=None result=MAJORITY_AGREE execution=ERROR
+  https://explorer-studio.genlayer.com/tx/0xc7b126a29b7eb1fcc5abcc37a2de8236bb8df8bfbef2411d1499b7a57523a563
+[B1 register bond 0.04] register_service tx 0xa961d14d3b2baaeff9604e5d57c878384a39b78f56cb817ddb3fd6d6b90dcf09 status=None result=MAJORITY_AGREE execution=SUCCESS
+  https://explorer-studio.genlayer.com/tx/0xa961d14d3b2baaeff9604e5d57c878384a39b78f56cb817ddb3fd6d6b90dcf09
+waiting 269s for demo-pulse-b epoch to come due
+[A2 poke epoch 1 (expect HEALTHY)] poke_check tx 0x8ecc8c0aedd32889dd5662db6acdb33e32c7b54e14e1b784fa76eb7618973217 status=None result=MAJORITY_AGREE execution=SUCCESS
+  https://explorer-studio.genlayer.com/tx/0x8ecc8c0aedd32889dd5662db6acdb33e32c7b54e14e1b784fa76eb7618973217
+A after poke 1: {"operator": "0x5ca25dEE4373049BC99767Ea64644FC97a2b9CF0", "beneficiary": "0xFC9eD9C21195177759Ff17cf8B89E16C8599401b", "status_url": "https://example.com", "rubric": "HEALTHY if the status page is the Example Domain placeholder page maintained for documentation examples. DEGRADED if it partly matches. DOWN if it is a commercial storefront or unrelated content.", "snapshot_hash": "0593c7151076b3df4bb7594b4c565b293bd8e569d20703712f567035046a3f3b", "bond_wei": 40000000000000000, "held_wei": 40000000000000000, "slashed_total_wei": 0, "state": "ACTIVE", "registered_at": 1797497681, "epoch_secs": 300, "cure_secs": 600, "term_deadline": 1797498281, "next_check_at": 1797498387, "required_epochs": 2, "healthy_epochs": 1, "checks": 1, "strikes": 0, "max_strikes": 3, "consecutive_failures": 0, "tranche_bps": 1000, "score_bps": 10000, "last_outcome": "HEALTHY", "last_reason": "The fetched page displays the exact 'Example Domain' placeholder text intended for documentation examples, fulfilling the rubric criteria.", "cure_deadline": 0, "cure_submitted": false, "settled": false}
+[B2 poke epoch 1 (expect DOWN -> CURE + slash)] poke_check tx 0x3d032e4e76a81b7ad775d0f8f6ca512a42b336af62e92d3dc2838cb61e71171a status=None result=MAJORITY_AGREE execution=SUCCESS
+  https://explorer-studio.genlayer.com/tx/0x3d032e4e76a81b7ad775d0f8f6ca512a42b336af62e92d3dc2838cb61e71171a
+B after poke: {"operator": "0x5ca25dEE4373049BC99767Ea64644FC97a2b9CF0", "beneficiary": "0xFC9eD9C21195177759Ff17cf8B89E16C8599401b", "status_url": "https://example.com", "rubric": "HEALTHY only if the status page shows a commercial shopping service operational with a working storefront and checkout. DEGRADED if the store is partly operational. DOWN if there is no storefront or checkout at all.", "snapshot_hash": "d822d7922df45573147afaf33590f999d2df3c32ea91f03fdc8d8d600243a2a2", "bond_wei": 40000000000000000, "held_wei": 36000000000000000, "slashed_total_wei": 4000000000000000, "state": "CURE", "registered_at": 1797497769, "epoch_secs": 300, "cure_secs": 600, "term_deadline": 1797498369, "next_check_at": 1797498069, "required_epochs": 2, "healthy_epochs": 0, "checks": 1, "strikes": 1, "max_strikes": 2, "consecutive_failures": 1, "tranche_bps": 1000, "score_bps": 7000, "last_outcome": "DOWN", "last_reason": "The fetched page is an Example Domain documentation placeholder, not a commercial shopping service. It shows no storefront or checkout.", "cure_deadline": 1797498738, "cure_submitted": false, "settled": false}
+B health: {"state": "CURE", "healthy": false, "score_bps": 7000, "strikes": 1, "max_strikes": 2, "healthy_epochs": 0, "required_epochs": 2, "checks": 1, "last_outcome": "DOWN"}
+[B3 submit cure] submit_cure tx 0xc325124104cae3c229f0b635920fb98d0869c11473bf76f4593494acf75d3634 status=None result=MAJORITY_AGREE execution=SUCCESS
+  https://explorer-studio.genlayer.com/tx/0xc325124104cae3c229f0b635920fb98d0869c11473bf76f4593494acf75d3634
+[B4 verify cure (expect STILL_DOWN -> TERMINATED)] verify_cure tx 0x1c42cc40e04cc1fec40f5ade67233863e2b35f78ddb1a1a5c9984cda985e0e07 status=None result=MAJORITY_AGREE execution=SUCCESS
+  https://explorer-studio.genlayer.com/tx/0x1c42cc40e04cc1fec40f5ade67233863e2b35f78ddb1a1a5c9984cda985e0e07
+B final: {"operator": "0x5ca25dEE4373049BC99767Ea64644FC97a2b9CF0", "beneficiary": "0xFC9eD9C21195177759Ff17cf8B89E16C8599401b", "status_url": "https://example.com", "rubric": "HEALTHY only if the status page shows a commercial shopping service operational with a working storefront and checkout. DEGRADED if the store is partly operational. DOWN if there is no storefront or checkout at all.", "snapshot_hash": "d822d7922df45573147afaf33590f999d2df3c32ea91f03fdc8d8d600243a2a2", "bond_wei": 40000000000000000, "held_wei": 0, "slashed_total_wei": 40000000000000000, "state": "TERMINATED", "registered_at": 1797497769, "epoch_secs": 300, "cure_secs": 600, "term_deadline": 1797498369, "next_check_at": 1797498069, "required_epochs": 2, "healthy_epochs": 0, "checks": 1, "strikes": 2, "max_strikes": 2, "consecutive_failures": 2, "tranche_bps": 1000, "score_bps": 0, "last_outcome": "STILL_DOWN", "last_reason": "The fetched pages display an example domain placeholder that explicitly states it is not a service and contains no storefront or checkout functionality.", "cure_deadline": 1797498738, "cure_submitted": true, "settled": true}
+B healthy gate: False
+[N2 NEGATIVE poke terminated service (expect ERROR)] poke_check tx 0x018dffc482eb9f4e0d5597c600a4be51f8213235ee18dd9a1493479e88c806b7 status=None result=MAJORITY_AGREE execution=ERROR
+  https://explorer-studio.genlayer.com/tx/0x018dffc482eb9f4e0d5597c600a4be51f8213235ee18dd9a1493479e88c806b7
+waiting 64s for demo-pulse-a epoch to come due
+[A3 poke epoch 2 (expect HEALTHY -> COMPLETED)] poke_check tx 0xc5a19f4340c4c03142b273648b98133a620409aa7238b653e48fedbf68305ed1 status=None result=MAJORITY_AGREE execution=SUCCESS
+  https://explorer-studio.genlayer.com/tx/0xc5a19f4340c4c03142b273648b98133a620409aa7238b653e48fedbf68305ed1
+A final: {"operator": "0x5ca25dEE4373049BC99767Ea64644FC97a2b9CF0", "beneficiary": "0xFC9eD9C21195177759Ff17cf8B89E16C8599401b", "status_url": "https://example.com", "rubric": "HEALTHY if the status page is the Example Domain placeholder page maintained for documentation examples. DEGRADED if it partly matches. DOWN if it is a commercial storefront or unrelated content.", "snapshot_hash": "0593c7151076b3df4bb7594b4c565b293bd8e569d20703712f567035046a3f3b", "bond_wei": 40000000000000000, "held_wei": 0, "slashed_total_wei": 0, "state": "COMPLETED", "registered_at": 1797497681, "epoch_secs": 300, "cure_secs": 600, "term_deadline": 1797498281, "next_check_at": 1797498387, "required_epochs": 2, "healthy_epochs": 2, "checks": 2, "strikes": 0, "max_strikes": 3, "consecutive_failures": 0, "tranche_bps": 1000, "score_bps": 10000, "last_outcome": "HEALTHY", "last_reason": "The fetched page is the Example Domain placeholder with the expected title and documentation-example text, matching the sealed rubric; it is not a commercial storefront or unrelated content.", "cure_deadline": 0, "cure_submitted": false, "settled": true}
+A healthy gate: True
+operator credit: 40000000000000000
+[W withdraw operator] withdraw tx 0xb276cce4a3be86d59319bac0cbf782578670cc7d98340c609156a3d47485ce45 status=None result=MAJORITY_AGREE execution=SUCCESS
+  https://explorer-studio.genlayer.com/tx/0xb276cce4a3be86d59319bac0cbf782578670cc7d98340c609156a3d47485ce45
+beneficiary credit: 36000000000000000
+[W withdraw beneficiary] withdraw tx 0x2163174d31f67ccb31ee07e5e0c459d1295704f35384fb62c1a87531d9aec0ff status=None result=MAJORITY_AGREE execution=SUCCESS
+  https://explorer-studio.genlayer.com/tx/0x2163174d31f67ccb31ee07e5e0c459d1295704f35384fb62c1a87531d9aec0ff
+keeper credit: 4000000000000000
+[W withdraw keeper] withdraw tx 0x88f5c17afe5f50cd6a38994d44ccc2c6f90fea2d53796eab83fc5c029117625c status=None result=MAJORITY_AGREE execution=SUCCESS
+  https://explorer-studio.genlayer.com/tx/0x88f5c17afe5f50cd6a38994d44ccc2c6f90fea2d53796eab83fc5c029117625c
+[N3 NEGATIVE double withdraw (expect ERROR)] withdraw tx 0xf3fb435470e72d8b45ce7ff2a2ecf168ff3d053e8b3d7a20d5c6830c1ce14542 status=None result=MAJORITY_AGREE execution=ERROR
+  https://explorer-studio.genlayer.com/tx/0xf3fb435470e72d8b45ce7ff2a2ecf168ff3d053e8b3d7a20d5c6830c1ce14542
+stats final: {'protocol': 'pulsebond-v1', 'owner': '0x5ca25dEE4373049BC99767Ea64644FC97a2b9CF0', 'service_count': 2, 'total_in_wei': 80000000000000000, 'total_credited_wei': 80000000000000000, 'total_withdrawn_wei': 80000000000000000, 'held_wei': 0, 'conserved': True}
+CONSERVATION OK: in == credited == withdrawn == 0.08 GEN, held 0
+DONE
